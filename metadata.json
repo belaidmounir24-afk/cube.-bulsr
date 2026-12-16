@@ -1,0 +1,6 @@
+{
+  "name": "Cube Pulse",
+  "description": "Precision 2D geometric auto-runner with snappy jump physics, 90-degree rotation snapping, and live physics tuning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
