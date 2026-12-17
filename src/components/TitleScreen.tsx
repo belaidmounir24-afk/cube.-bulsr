@@ -1,10 +1,17 @@
 import React from 'react';
-import { getBestPct } from '../game/storage';
+import {
+  buildPlayerJourneyTimeline,
+  isLevelUnlocked,
+} from '../game/levels';
 import { GameMode, LinguaLevel, SpeedMode } from '../game/types';
+import { PlayerJourneyTimeline } from './PlayerJourneyTimeline';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TitleScreenProps {
   levels: LinguaLevel[];
   selectedLevelId: string;
+  unlockedLevelIds: string[];
+  bestPctById: Record<string, number>;
   speedMode: SpeedMode;
   gameMode: GameMode;
   voiceEnabled: boolean;
@@ -18,6 +25,8 @@ interface TitleScreenProps {
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   levels,
   selectedLevelId,
+  unlockedLevelIds,
+  bestPctById,
   speedMode,
   gameMode,
   voiceEnabled,
@@ -28,12 +37,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onStart,
 }) => {
   const activeLevel = levels.find((l) => l.id === selectedLevelId) ?? levels[0];
+  const canStart = isLevelUnlocked(activeLevel.id, unlockedLevelIds);
+  const timeline = buildPlayerJourneyTimeline(
+    activeLevel.id,
+    unlockedLevelIds,
+    bestPctById,
+  );
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col justify-between pointer-events-none px-4 py-4 sm:px-10 sm:py-8 overflow-y-auto">
-      <div className="space-y-3 sm:space-y-8">
+    <div className="fixed inset-0 z-20 flex flex-col justify-between pointer-events-none px-4 py-3 sm:px-10 sm:py-8 overflow-y-auto">
+      <div className="space-y-2.5 sm:space-y-6">
         {/* Top Title Lockup + Speed & Voice Toggles */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-4">
           <div className="pointer-events-auto max-w-2xl">
             <div className="flex items-center gap-4">
               <svg
@@ -180,19 +195,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </svg>
               <span>Voice: {voiceEnabled ? 'ON' : 'OFF'}</span>
             </button>
+
+            <PWAInstallButton />
           </div>
         </div>
 
         {/* Theme Selector + Primary CTA */}
-        <div className="pointer-events-auto w-full max-w-4xl">
+        <div className="pointer-events-auto w-full max-w-5xl">
           <div
             role="radiogroup"
             aria-label="Choose a theme"
-            className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-3.5 sm:mb-5"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 mb-2.5 sm:mb-4"
           >
             {levels.map((lvl) => {
-              const selected = lvl.id === activeLevel.id;
-              const best = getBestPct(lvl.id);
+              const unlocked = isLevelUnlocked(lvl.id, unlockedLevelIds);
+              const selected = unlocked && lvl.id === activeLevel.id;
+              const best = bestPctById[lvl.id] ?? 0;
+              const cardTitle = lvl.title.replace(/\s*\(English\)$/i, '');
 
               return (
                 <button
@@ -200,32 +219,71 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={selected}
+                  aria-disabled={!unlocked}
+                  disabled={!unlocked}
+                  data-level-id={lvl.id}
+                  data-locked={!unlocked ? 'true' : 'false'}
                   onClick={(e) => {
                     e.currentTarget.blur();
+                    if (!unlocked) return;
                     onSelectLevel(lvl.id);
                   }}
                   style={selected ? { borderColor: lvl.color } : undefined}
-                  className={`text-left p-2.5 sm:p-4 rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 ${
-                    selected
-                      ? 'bg-[#111C33]/95 shadow-lg'
-                      : 'bg-[#0D1426]/90 border-slate-800 hover:border-slate-600'
+                  className={`text-left px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 ${
+                    !unlocked
+                      ? 'bg-[#0A101E]/75 border-slate-800/80 opacity-65 cursor-not-allowed'
+                      : selected
+                        ? 'bg-[#111C33]/95 shadow-lg'
+                        : 'bg-[#0D1426]/90 border-slate-800 hover:border-slate-600'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="font-display text-base font-bold truncate"
-                      style={{ color: lvl.color }}
+                      className="font-display text-sm sm:text-base font-bold truncate"
+                      style={{ color: unlocked ? lvl.color : '#94A3B8' }}
                     >
-                      {lvl.title}
+                      {cardTitle}
                     </span>
-                    <span className="font-mono-tabular text-sm font-semibold text-slate-200 shrink-0">
-                      {best}%
-                    </span>
+                    {unlocked ? (
+                      <span className="font-mono-tabular text-xs sm:text-sm font-semibold text-slate-200 shrink-0">
+                        {best}%
+                      </span>
+                    ) : (
+                      <span
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 shrink-0"
+                        aria-label="Locked"
+                      >
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      </span>
+                    )}
                   </div>
-                  <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-400">
-                    <span>{lvl.bons.length} target words</span>
-                    <span aria-hidden="true">·</span>
-                    <span>English</span>
+                  <div className="mt-1 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-400 truncate">
+                    {unlocked ? (
+                      <>
+                        <span>{lvl.bons.length} words</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lvl.themeName}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{lvl.themeName}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Locked</span>
+                      </>
+                    )}
                   </div>
                 </button>
               );
@@ -236,11 +294,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               data-start="true"
+              disabled={!canStart}
               onClick={(e) => {
                 e.currentTarget.blur();
+                if (!canStart) return;
                 onStart(activeLevel.id);
               }}
-              className="inline-flex items-center justify-center gap-2.5 sm:gap-3 px-5 py-3 sm:px-7 sm:py-3.5 rounded-xl font-display text-sm sm:text-base font-bold text-slate-950 transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-white shadow-lg whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2.5 sm:gap-3 px-4 py-2 sm:px-7 sm:py-3.5 rounded-xl font-display text-sm sm:text-base font-bold text-slate-950 transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-white shadow-lg whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ backgroundColor: activeLevel.color }}
             >
               <svg
@@ -260,6 +320,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </span>
           </div>
         </div>
+
+        {/* Visual Progress Timeline occupying middle canvas space */}
+        <PlayerJourneyTimeline
+          nodes={timeline.nodes}
+          unlockedCount={timeline.unlockedCount}
+          completedCount={timeline.completedCount}
+          trackProgressPct={timeline.trackProgressPct}
+          onStartLevel={(levelId) => onStart(levelId)}
+        />
       </div>
 
       {/* Bottom control hint */}

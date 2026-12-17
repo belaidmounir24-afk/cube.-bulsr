@@ -4,6 +4,33 @@ export type SpeedMode = 'slow' | 'fast';
 
 export type GameMode = 'visual' | 'memory';
 
+export type ThemeBg =
+  | 'kitchen-bg'
+  | 'park-bg'
+  | 'forest-bg'
+  | 'city-bg'
+  | 'sky-bg'
+  | 'abstract-bg'
+  | 'home-bg'
+  | 'wardrobe-bg';
+
+export type TimelineNodeStatus = 'locked' | 'current' | 'completed';
+
+export interface PlayerJourneyNode {
+  id: string;
+  stepNumber: number;
+  title: string;
+  shortName: string;
+  themeBg: ThemeBg;
+  themeName: string;
+  wordsCount: number;
+  bestPct: number;
+  unlocked: boolean;
+  isSelected: boolean;
+  status: TimelineNodeStatus;
+  color: string;
+}
+
 export interface VocabularyItem {
   word: string;
   img: string;
@@ -14,6 +41,9 @@ export interface LinguaLevel {
   id: string;
   title: string;
   cibleLabel: string;
+  themeBg: ThemeBg;
+  themeName: string;
+  lockedByDefault: boolean;
   langVoice: 'en-US';
   color: string;
   bons: VocabularyItem[];

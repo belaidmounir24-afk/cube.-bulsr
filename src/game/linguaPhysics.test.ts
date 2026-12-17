@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, TOTAL_WORDS_IN_LEVEL } from './levels';
+import {
+  buildPlayerJourneyTimeline,
+  getDefaultSelectedLevelId,
+  getNextLevel,
+  isLevelUnlocked,
+  LEVELS,
+  TOTAL_WORDS_IN_LEVEL,
+} from './levels';
 import {
   buildBalancedWordDeck,
   computeLevelProgressPct,
@@ -175,4 +182,94 @@ test('forgiving 10px player margin ignores shallow 9px outer-edge graze on intru
   const ev = stepLinguaSimulation(sim, 'slow', 'memory', 820, false, 1 / 60);
   assert.equal(ev.badWord, null);
   assert.equal(sim.lives, 3);
+});
+
+test('level progression covers all 8 themes sequentially from Food to Clothes', () => {
+  assert.equal(LEVELS.length, 8);
+  assert.deepEqual(
+    LEVELS.map((l) => l.themeBg),
+    [
+      'kitchen-bg',
+      'park-bg',
+      'forest-bg',
+      'city-bg',
+      'sky-bg',
+      'abstract-bg',
+      'home-bg',
+      'wardrobe-bg',
+    ],
+  );
+
+  assert.equal(isLevelUnlocked('fruits_en', []), true);
+  assert.equal(isLevelUnlocked('verbes_en', ['fruits_en']), false);
+  assert.equal(isLevelUnlocked('clothes_en', ['fruits_en']), false);
+
+  const afterFood = getNextLevel('fruits_en');
+  assert.equal(afterFood?.id, 'verbes_en');
+  const afterAnimals = getNextLevel('animals_en');
+  assert.equal(afterAnimals?.id, 'transport_en');
+  const afterFamily = getNextLevel('family_en');
+  assert.equal(afterFamily?.id, 'clothes_en');
+  assert.equal(getNextLevel('clothes_en'), null);
+});
+
+test('player journey timeline computes current, completed, and locked node states across all 8 levels', () => {
+  const initial = buildPlayerJourneyTimeline('fruits_en', ['fruits_en'], {});
+  assert.equal(initial.nodes.length, 8);
+  assert.equal(initial.unlockedCount, 1);
+  assert.equal(initial.completedCount, 0);
+  assert.equal(initial.trackProgressPct, 0);
+  assert.deepEqual(
+    initial.nodes.map((n) => n.status),
+    [
+      'current',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+    ],
+  );
+  assert.equal(getDefaultSelectedLevelId(['fruits_en'], {}), 'fruits_en');
+
+  const midGame = buildPlayerJourneyTimeline(
+    'transport_en',
+    ['fruits_en', 'verbes_en', 'animals_en', 'transport_en'],
+    { fruits_en: 100, verbes_en: 100, animals_en: 100, transport_en: 20 },
+  );
+  assert.equal(midGame.unlockedCount, 4);
+  assert.equal(midGame.completedCount, 3);
+  assert.equal(midGame.trackProgressPct, Math.round((3 / 7) * 100));
+  assert.deepEqual(
+    midGame.nodes.map((n) => n.status),
+    [
+      'completed',
+      'completed',
+      'completed',
+      'current',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+    ],
+  );
+  assert.equal(midGame.nodes[3].isSelected, true);
+  assert.equal(
+    getDefaultSelectedLevelId(
+      ['fruits_en', 'verbes_en', 'animals_en', 'transport_en'],
+      { fruits_en: 100, verbes_en: 100, animals_en: 100 },
+    ),
+    'transport_en',
+  );
+
+  const allCleared = buildPlayerJourneyTimeline(
+    'clothes_en',
+    LEVELS.map((l) => l.id),
+    Object.fromEntries(LEVELS.map((l) => [l.id, 100])),
+  );
+  assert.equal(allCleared.completedCount, 8);
+  assert.equal(allCleared.trackProgressPct, 100);
+  assert.ok(allCleared.nodes.every((n) => n.status === 'completed'));
 });

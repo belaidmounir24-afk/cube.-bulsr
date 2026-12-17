@@ -6,8 +6,10 @@ interface StatusModalProps {
   summary: LinguaSummary | null;
   levelTitle: string;
   accentColor: string;
+  nextLevelTitle?: string | null;
   onResume: () => void;
   onRetry: () => void;
+  onNextLevel?: () => void;
   onBackToMenu: () => void;
 }
 
@@ -16,8 +18,10 @@ export const StatusModal: React.FC<StatusModalProps> = ({
   summary,
   levelTitle,
   accentColor,
+  nextLevelTitle,
   onResume,
   onRetry,
+  onNextLevel,
   onBackToMenu,
 }) => {
   if (status !== 'paused' && status !== 'gameover') {
@@ -51,7 +55,9 @@ export const StatusModal: React.FC<StatusModalProps> = ({
           {isPaused
             ? 'Resume your run or switch to another theme.'
             : isVictory
-              ? 'Well done! Every word in this theme has been cleared.'
+              ? nextLevelTitle
+                ? `Well done! Unlocked: ${nextLevelTitle}.`
+                : 'Well done! Every word in this theme has been cleared.'
               : 'You lost all your lives hitting intruder words.'}
         </p>
 
@@ -103,6 +109,19 @@ export const StatusModal: React.FC<StatusModalProps> = ({
             >
               Resume
             </button>
+          ) : isVictory && nextLevelTitle && onNextLevel ? (
+            <button
+              type="button"
+              data-next="true"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onNextLevel();
+              }}
+              className="flex-1 px-5 py-3 rounded-xl font-display text-sm font-bold text-slate-950 transition-transform active:scale-[0.98] whitespace-nowrap"
+              style={{ backgroundColor: accentColor }}
+            >
+              Next Level
+            </button>
           ) : (
             <button
               type="button"
@@ -118,7 +137,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
             </button>
           )}
 
-          {isPaused && (
+          {(isPaused || (isVictory && nextLevelTitle && onNextLevel)) && (
             <button
               type="button"
               onClick={(e) => {
@@ -127,7 +146,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
               }}
               className="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-100 transition-colors whitespace-nowrap"
             >
-              Restart
+              {isPaused ? 'Restart' : 'Play Again'}
             </button>
           )}
 

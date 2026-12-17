@@ -128,6 +128,96 @@ const SVG_SHAPES: Record<string, string> = {
     '<path d="M24 21v-4a8 8 0 0 1 16 0v4" stroke="#f59e0b" stroke-width="3.5" fill="none"/><rect x="16" y="21" width="32" height="28" rx="4" fill="#d97706"/>',
   wall:
     '<rect x="13" y="17" width="38" height="30" rx="2" fill="#b91c1c"/><path d="M13 27h38M13 37h38M32 17v10M23 27v10M41 27v10M32 37v10" stroke="#fca5a5" stroke-width="2"/>',
+  sit:
+    '<circle cx="24" cy="16" r="5" fill="#a855f7"/><path d="M24 21v13h13v13M24 28h11M18 39h22M18 39v10M37 39v10" stroke="#e9d5ff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+
+  // Transport
+  bus:
+    '<rect x="11" y="18" width="42" height="24" rx="5" fill="#f59e0b"/><rect x="15" y="23" width="10" height="8" rx="1.5" fill="#bae6fd"/><rect x="28" y="23" width="10" height="8" rx="1.5" fill="#bae6fd"/><rect x="41" y="23" width="8" height="12" rx="1.5" fill="#bae6fd"/><circle cx="20" cy="44" r="5" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/><circle cx="44" cy="44" r="5" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/>',
+  bike:
+    '<circle cx="18" cy="42" r="9" fill="none" stroke="#38bdf8" stroke-width="3.5"/><circle cx="46" cy="42" r="9" fill="none" stroke="#38bdf8" stroke-width="3.5"/><path d="M18 42l11-15h11l6 15M29 27l4 15h-15M26 22h7M38 22h6" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  boat:
+    '<path d="M32 14v22l15-6-15-16z" fill="#f8fafc"/><path d="M32 18L19 34h13V18z" fill="#bae6fd"/><path d="M12 38h40l-6 10H18l-6-10z" fill="#d97706"/><path d="M10 51c5-2 9 2 14 0s9 2 14 0 9 2 16 0" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" fill="none"/>',
+  taxi:
+    '<rect x="25" y="18" width="14" height="5" rx="1.5" fill="#1e293b"/><path d="M14 35l5-12h26l5 12H14z" fill="#facc15"/><rect x="10" y="34" width="44" height="11" rx="4" fill="#eab308"/><rect x="20" y="26" width="24" height="8" rx="2" fill="#bae6fd"/><circle cx="20" cy="46" r="5.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/><circle cx="44" cy="46" r="5.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/>',
+  truck:
+    '<rect x="10" y="21" width="28" height="20" rx="3" fill="#38bdf8"/><path d="M38 26h11l5 7v8H38V26z" fill="#f97316"/><rect x="41" y="29" width="7" height="5" rx="1" fill="#bae6fd"/><circle cx="20" cy="44" r="5" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/><circle cx="45" cy="44" r="5" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/>',
+  ship:
+    '<rect x="24" y="14" width="16" height="10" rx="2" fill="#e2e8f0"/><rect x="18" y="24" width="28" height="10" rx="2" fill="#f8fafc"/><path d="M11 34h42l-5 13H16l-5-13z" fill="#ef4444"/><path d="M10 50c6-2 10 2 16 0s10 2 16 0 8 2 12 0" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" fill="none"/>',
+  metro:
+    '<rect x="16" y="13" width="32" height="34" rx="8" fill="#6366f1"/><rect x="21" y="19" width="22" height="13" rx="2" fill="#bae6fd"/><circle cx="23" cy="39" r="2.8" fill="#fde047"/><circle cx="41" cy="39" r="2.8" fill="#fde047"/><path d="M21 51l4-4M43 51l-4-4" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>',
+
+  // Weather
+  sunny:
+    '<circle cx="32" cy="32" r="12" fill="#facc15"/><path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.5 16.5l4.2 4.2M43.3 43.3l4.2 4.2M47.5 16.5l-4.2 4.2M20.7 43.3l-4.2 4.2" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>',
+  wind:
+    '<path d="M12 24h30a5 5 0 1 0-5-5M10 33h38a5 5 0 1 1-5 5M16 42h20a4 4 0 1 1-4 4" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" fill="none"/>',
+  storm:
+    '<path d="M18 33h28a8 8 0 0 0 1-16 10 10 0 0 0-20-2 8 8 0 0 0-9 18z" fill="#64748b"/><path d="M33 33l-7 10h7l-5 11 13-14h-7l5-7z" fill="#facc15"/>',
+  fog:
+    '<path d="M18 28h28a7 7 0 0 0 1-14 9 9 0 0 0-17-2 7 7 0 0 0-12 16z" fill="#cbd5e1"/><path d="M13 36h38M17 43h30M13 50h38" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>',
+  ice:
+    '<path d="M16 20l16-8 16 8v22l-16 10-16-10V20z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="2.5"/><path d="M32 12v40M16 20l16 9 16-9" stroke="#e0f2fe" stroke-width="2" fill="none"/>',
+  rainbow:
+    '<path d="M12 44a20 20 0 0 1 40 0" stroke="#ef4444" stroke-width="4" fill="none"/><path d="M16 44a16 16 0 0 1 32 0" stroke="#facc15" stroke-width="4" fill="none"/><path d="M20 44a12 12 0 0 1 24 0" stroke="#22c55e" stroke-width="4" fill="none"/><path d="M24 44a8 8 0 0 1 16 0" stroke="#3b82f6" stroke-width="4" fill="none"/>',
+  thunder:
+    '<path d="M36 10L19 34h12l-5 20 19-26H33l3-18z" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>',
+
+  // Colors
+  yellow:
+    '<rect x="14" y="14" width="36" height="36" rx="8" fill="#eab308"/><circle cx="32" cy="32" r="9" fill="#fef08a"/>',
+  orange:
+    '<rect x="14" y="14" width="36" height="36" rx="8" fill="#ea580c"/><circle cx="32" cy="32" r="9" fill="#fdba74"/>',
+  purple:
+    '<rect x="14" y="14" width="36" height="36" rx="8" fill="#9333ea"/><circle cx="32" cy="32" r="9" fill="#d8b4fe"/>',
+  pink:
+    '<rect x="14" y="14" width="36" height="36" rx="8" fill="#db2777"/><circle cx="32" cy="32" r="9" fill="#fbcfe8"/>',
+  black:
+    '<rect x="14" y="14" width="36" height="36" rx="8" fill="#090d16" stroke="#64748b" stroke-width="2.5"/><circle cx="32" cy="32" r="9" fill="#334155"/>',
+  white:
+    '<rect x="14" y="14" width="36" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><circle cx="32" cy="32" r="9" fill="#e2e8f0"/>',
+  brown:
+    '<rect x="14" y="14" width="36" height="36" rx="8" fill="#78350f"/><circle cx="32" cy="32" r="9" fill="#d97706"/>',
+
+  // Family
+  mom:
+    '<circle cx="32" cy="24" r="10" fill="#fed7aa"/><path d="M20 26c0-9 5-14 12-14s12 5 12 14c-3-4-7-6-12-6s-9 2-12 6z" fill="#92400e"/><path d="M18 52c0-8 6-13 14-13s14 5 14 13" fill="#ec4899"/>',
+  dad:
+    '<circle cx="32" cy="24" r="10" fill="#fed7aa"/><path d="M22 21c2-6 18-6 20 0-3-3-17-3-20 0z" fill="#334155"/><path d="M18 52c0-8 6-13 14-13s14 5 14 13" fill="#3b82f6"/>',
+  sister:
+    '<circle cx="32" cy="26" r="9" fill="#fed7aa"/><circle cx="20" cy="24" r="4.5" fill="#f59e0b"/><circle cx="44" cy="24" r="4.5" fill="#f59e0b"/><path d="M20 52c0-7 5-12 12-12s12 5 12 12" fill="#a855f7"/>',
+  brother:
+    '<circle cx="32" cy="26" r="9" fill="#fed7aa"/><path d="M22 21l10-6 10 6" fill="#78350f"/><path d="M20 52c0-7 5-12 12-12s12 5 12 12" fill="#10b981"/>',
+  baby:
+    '<circle cx="32" cy="30" r="11" fill="#fed7aa"/><path d="M31 19c2-4 5-3 4 1" stroke="#92400e" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="1.8" fill="#0f172a"/><circle cx="36" cy="28" r="1.8" fill="#0f172a"/><circle cx="32" cy="35" r="3.5" fill="#38bdf8"/>',
+  grandma:
+    '<circle cx="32" cy="14" r="5" fill="#e2e8f0"/><circle cx="32" cy="27" r="10" fill="#fed7aa"/><path d="M22 24c2-6 18-6 20 0" fill="#e2e8f0"/><circle cx="28" cy="27" r="3" fill="none" stroke="#475569" stroke-width="1.8"/><circle cx="36" cy="27" r="3" fill="none" stroke="#475569" stroke-width="1.8"/><path d="M18 52c0-8 6-12 14-12s14 4 14 12" fill="#8b5cf6"/>',
+  grandpa:
+    '<circle cx="32" cy="26" r="10" fill="#fed7aa"/><path d="M25 32h14c-1 5-13 5-14 0z" fill="#e2e8f0"/><circle cx="28" cy="25" r="3" fill="none" stroke="#475569" stroke-width="1.8"/><circle cx="36" cy="25" r="3" fill="none" stroke="#475569" stroke-width="1.8"/><path d="M18 52c0-8 6-12 14-12s14 4 14 12" fill="#0ea5e9"/>',
+  aunt:
+    '<circle cx="32" cy="25" r="9.5" fill="#fed7aa"/><path d="M20 26c1-11 23-11 24 0" fill="#b45309"/><path d="M19 52c0-8 6-12 13-12s13 4 13 12" fill="#f43f5e"/>',
+  uncle:
+    '<circle cx="32" cy="25" r="9.5" fill="#fed7aa"/><path d="M22 21h20v3H22z" fill="#475569"/><path d="M19 52c0-8 6-12 13-12s13 4 13 12" fill="#f59e0b"/>',
+  cousin:
+    '<circle cx="32" cy="26" r="9" fill="#fed7aa"/><path d="M22 20c3-6 17-6 20 0" fill="#0284c7"/><path d="M20 52c0-7 5-12 12-12s12 5 12 12" fill="#22c55e"/>',
+
+  // Clothes
+  pants:
+    '<path d="M20 14h24l4 36H36l-4-20-4 20H16l4-36z" fill="#2563eb"/><path d="M20 14h24v5H20z" fill="#1d4ed8"/>',
+  hat:
+    '<path d="M20 34c0-10 5-16 12-16s12 6 12 16H20z" fill="#f59e0b"/><rect x="11" y="34" width="42" height="6" rx="3" fill="#d97706"/><path d="M20 31h24v3H20z" fill="#ef4444"/>',
+  coat:
+    '<path d="M21 13l11 5 11-5 10 9-4 28H15l-4-28 10-9z" fill="#b45309"/><path d="M32 18v32" stroke="#78350f" stroke-width="2.5"/><circle cx="28" cy="28" r="1.8" fill="#fde68a"/><circle cx="28" cy="37" r="1.8" fill="#fde68a"/>',
+  dress:
+    '<path d="M25 14h14l-2 13 12 23H15l12-23-2-13z" fill="#ec4899"/><path d="M27 27h10" stroke="#fbcfe8" stroke-width="2.5"/>',
+  socks:
+    '<path d="M22 14h11v20l10 6a5 5 0 0 1-5 8l-16-9V14z" fill="#f8fafc"/><path d="M22 14h11v6H22z" fill="#ef4444"/>',
+  jacket:
+    '<path d="M20 14l12 4 12-4 9 9-4 10-5-2v19H20V31l-5 2-4-10 9-9z" fill="#10b981"/><path d="M32 18v32" stroke="#065f46" stroke-width="2.5"/>',
+  skirt:
+    '<path d="M21 18h22l8 30H13l8-30z" fill="#8b5cf6"/><rect x="21" y="15" width="22" height="5" rx="1.5" fill="#6d28d9"/>',
+  scarf:
+    '<rect x="17" y="18" width="30" height="10" rx="5" fill="#ef4444"/><path d="M35 28h10v22l-5-3-5 3V28z" fill="#dc2626"/>',
 };
 
 const FALLBACK_SVG =

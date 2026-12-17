@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GameHud } from './components/GameHud';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { StatusModal } from './components/StatusModal';
 import { TitleScreen } from './components/TitleScreen';
 import { soundEngine } from './game/audio';
-import { LEVELS } from './game/levels';
+import {
+  getDefaultSelectedLevelId,
+  getNextLevel,
+  isLevelUnlocked,
+  LEVELS,
+} from './game/levels';
 import {
   computeLevelProgressPct,
   createSimulationState,
@@ -20,12 +26,14 @@ import {
   getBestPct,
   loadGameMode,
   loadSpeedMode,
+  loadUnlockedLevelIds,
   loadVoiceEnabled,
   saveBestPct,
   saveBestScore,
   saveGameMode,
   saveSpeedMode,
   saveVoiceEnabled,
+  unlockLevelId,
 } from './game/storage';
 import {
   GameMode,
@@ -53,6 +61,14 @@ function getPlayerXForViewport(width: number): number {
   return width < 560 ? 52 : 110;
 }
 
+function loadBestPctMap(): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const lvl of LEVELS) {
+    map[lvl.id] = getBestPct(lvl.id);
+  }
+  return map;
+}
+
 export default function App() {
   const initialAutostart =
     typeof window !== 'undefined' &&
@@ -61,7 +77,15 @@ export default function App() {
   const [status, setStatus] = useState<GameStatus>(
     initialAutostart ? 'playing' : 'title',
   );
-  const [selectedLevelId, setSelectedLevelId] = useState<string>(LEVELS[0].id);
+  const [unlockedLevelIds, setUnlockedLevelIds] = useState<string[]>(() =>
+    loadUnlockedLevelIds(),
+  );
+  const [bestPctById, setBestPctById] = useState<Record<string, number>>(() =>
+    loadBestPctMap(),
+  );
+  const [selectedLevelId, setSelectedLevelId] = useState<string>(() =>
+    getDefaultSelectedLevelId(loadUnlockedLevelIds(), loadBestPctMap()),
+  );
   const [speedMode, setSpeedMode] = useState<SpeedMode>(() => loadSpeedMode());
   const [gameMode, setGameMode] = useState<GameMode>(() => loadGameMode());
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(() => {
@@ -81,6 +105,7 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const statusRef = useRef<GameStatus>(status);
   const levelRef = useRef<LinguaLevel>(getLevelById(selectedLevelId));
+  const unlockedRef = useRef<string[]>(unlockedLevelIds);
   const speedModeRef = useRef<SpeedMode>(speedMode);
   const gameModeRef = useRef<GameMode>(gameMode);
 
@@ -109,6 +134,7 @@ export default function App() {
 
   statusRef.current = status;
   levelRef.current = getLevelById(selectedLevelId);
+  unlockedRef.current = unlockedLevelIds;
   speedModeRef.current = speedMode;
   gameModeRef.current = gameMode;
 
@@ -169,6 +195,7 @@ export default function App() {
 
   const handleSelectLevel = useCallback(
     (levelId: string) => {
+      if (!isLevelUnlocked(levelId, unlockedRef.current)) return;
       setSelectedLevelId(levelId);
       levelRef.current = getLevelById(levelId);
       if (statusRef.current === 'title') {
@@ -181,7 +208,10 @@ export default function App() {
 
   const handleStart = useCallback(
     (levelId?: string) => {
-      const targetId = levelId ?? selectedLevelId;
+      const candidateId = levelId ?? selectedLevelId;
+      const targetId = isLevelUnlocked(candidateId, unlockedRef.current)
+        ? candidateId
+        : LEVELS[0].id;
       setSelectedLevelId(targetId);
       levelRef.current = getLevelById(targetId);
       resetRun(targetId);
@@ -189,6 +219,13 @@ export default function App() {
     },
     [resetRun, selectedLevelId],
   );
+
+  const handleNextLevel = useCallback(() => {
+    const nextLvl = getNextLevel(levelRef.current.id);
+    if (nextLvl && isLevelUnlocked(nextLvl.id, unlockedRef.current)) {
+      handleStart(nextLvl.id);
+    }
+  }, [handleStart]);
 
   const handleChangeSpeedMode = useCallback((mode: SpeedMode) => {
     setSpeedMode(mode);
@@ -247,8 +284,15 @@ export default function App() {
   }, []);
 
   const handleBackToMenu = useCallback(() => {
-    const lvlId = levelRef.current.id;
-    resetRun(lvlId);
+    const freshBest = loadBestPctMap();
+    const freshUnlocked = loadUnlockedLevelIds();
+    setBestPctById(freshBest);
+    setUnlockedLevelIds(freshUnlocked);
+    unlockedRef.current = freshUnlocked;
+    const targetId = getDefaultSelectedLevelId(freshUnlocked, freshBest);
+    setSelectedLevelId(targetId);
+    levelRef.current = getLevelById(targetId);
+    resetRun(targetId);
     setStatus('title');
   }, [resetRun]);
 
@@ -281,7 +325,10 @@ export default function App() {
 
       if (statusRef.current === 'title' && isStartKey) {
         const activeTag = document.activeElement?.tagName;
-        if (activeTag !== 'BUTTON') {
+        if (
+          activeTag !== 'BUTTON' &&
+          isLevelUnlocked(levelRef.current.id, unlockedRef.current)
+        ) {
           e.preventDefault();
           handleStart(levelRef.current.id);
         }
@@ -539,11 +586,18 @@ export default function App() {
         if (events.victory || events.gameOver) {
           if (events.victory) {
             soundEngine.playVictory();
+            const nextLvl = getNextLevel(lvl.id);
+            if (nextLvl) {
+              const updated = unlockLevelId(nextLvl.id);
+              unlockedRef.current = updated;
+              setUnlockedLevelIds(updated);
+            }
           }
           const progressPct = events.victory
             ? 100
             : computeLevelProgressPct(sim);
           const bestPct = saveBestPct(lvl.id, progressPct);
+          setBestPctById((prev) => ({ ...prev, [lvl.id]: bestPct }));
           saveBestScore(lvl.id, sim.score);
           setSummary({
             victory: events.victory,
@@ -609,9 +663,12 @@ export default function App() {
   }, [syncHudIfChanged]);
 
   const activeLevel = getLevelById(selectedLevelId);
+  const nextLevel = getNextLevel(activeLevel.id);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#0B1120]">
+    <main
+      className={`relative w-screen h-screen overflow-hidden transition-colors duration-300 ${activeLevel.themeBg}`}
+    >
       <canvas
         ref={canvasRef}
         onPointerDown={() => {
@@ -627,6 +684,8 @@ export default function App() {
         <TitleScreen
           levels={LEVELS}
           selectedLevelId={selectedLevelId}
+          unlockedLevelIds={unlockedLevelIds}
+          bestPctById={bestPctById}
           speedMode={speedMode}
           gameMode={gameMode}
           voiceEnabled={voiceEnabled}
@@ -661,10 +720,14 @@ export default function App() {
         summary={summary}
         levelTitle={activeLevel.title}
         accentColor={activeLevel.color}
+        nextLevelTitle={nextLevel ? nextLevel.title : null}
         onResume={handleTogglePause}
         onRetry={() => handleStart(activeLevel.id)}
+        onNextLevel={nextLevel ? handleNextLevel : undefined}
         onBackToMenu={handleBackToMenu}
       />
+
+      <OfflineIndicator />
     </main>
   );
 }

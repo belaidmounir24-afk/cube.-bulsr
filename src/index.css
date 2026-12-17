@@ -35,3 +35,125 @@
 .hud-text-shadow {
   text-shadow: 0 2px 6px rgba(4, 8, 18, 0.85);
 }
+
+/* Dynamic level backdrop themes */
+.kitchen-bg {
+  --level-accent: #38bdf8;
+  --level-tint: rgba(56, 189, 248, 0.14);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 70%),
+    linear-gradient(180deg, #0b1326 0%, #09101f 62%, #070c18 100%);
+}
+
+.park-bg {
+  --level-accent: #a855f7;
+  --level-tint: rgba(168, 85, 247, 0.14);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(168, 85, 247, 0.18), transparent 70%),
+    linear-gradient(180deg, #130f29 0%, #0c1022 62%, #080b18 100%);
+}
+
+.forest-bg {
+  --level-accent: #10b981;
+  --level-tint: rgba(16, 185, 129, 0.14);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(16, 185, 129, 0.17), transparent 70%),
+    linear-gradient(180deg, #081c1a 0%, #08121f 62%, #060d17 100%);
+}
+
+.city-bg {
+  --level-accent: #f59e0b;
+  --level-tint: rgba(245, 158, 11, 0.14);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(245, 158, 11, 0.16), transparent 70%),
+    linear-gradient(180deg, #1b140b 0%, #0f1323 62%, #070b16 100%);
+}
+
+.sky-bg {
+  --level-accent: #0ea5e9;
+  --level-tint: rgba(14, 165, 233, 0.15);
+  background:
+    radial-gradient(ellipse 85% 60% at 50% 0%, rgba(56, 189, 248, 0.22), transparent 72%),
+    linear-gradient(180deg, #0c2240 0%, #0b162d 62%, #070e1d 100%);
+}
+
+.abstract-bg {
+  --level-accent: #ec4899;
+  --level-tint: rgba(236, 72, 153, 0.14);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(236, 72, 153, 0.18), transparent 70%),
+    linear-gradient(180deg, #1d0e24 0%, #101126 62%, #080a18 100%);
+}
+
+.home-bg {
+  --level-accent: #fb923c;
+  --level-tint: rgba(251, 146, 60, 0.14);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(251, 146, 60, 0.17), transparent 70%),
+    linear-gradient(180deg, #1e130c 0%, #121223 62%, #090b17 100%);
+}
+
+.wardrobe-bg {
+  --level-accent: #8b5cf6;
+  --level-tint: rgba(139, 92, 246, 0.14);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(139, 92, 246, 0.18), transparent 70%),
+    linear-gradient(180deg, #15102b 0%, #0d1224 62%, #070b18 100%);
+}
+
+/* Visual Progress Timeline (Player Journey) */
+.player-timeline {
+  background: rgba(13, 20, 38, 0.88);
+  border: 1px solid rgba(51, 65, 85, 0.72);
+  border-radius: 1rem;
+}
+
+.player-timeline-track {
+  position: absolute;
+  left: 6.25%;
+  right: 6.25%;
+  top: 24px;
+  transform: translateY(-50%);
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(51, 65, 85, 0.75);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.player-timeline-track-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 100%);
+  transition: width 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.timeline-dot {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-width: 2px;
+  border-style: solid;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+
+.timeline-dot--locked {
+  background-color: #1e293b;
+  border-color: #475569;
+  color: #94a3b8;
+}
+
+.timeline-dot--current {
+  background-color: #38bdf8;
+  border-color: #bae6fd;
+  color: #082f49;
+}
+
+.timeline-dot--completed {
+  background-color: #22c55e;
+  border-color: #bbf7d0;
+  color: #052e16;
+}

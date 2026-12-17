@@ -92,3 +92,49 @@ export function saveGameMode(mode: GameMode): void {
     // Ignore storage errors
   }
 }
+
+const UNLOCKED_KEY = 'linguapulse_unlocked_v1';
+const ORDERED_LEVEL_IDS = [
+  'fruits_en',
+  'verbes_en',
+  'animals_en',
+  'transport_en',
+  'weather_en',
+  'colors_en',
+  'family_en',
+  'clothes_en',
+];
+
+export function loadUnlockedLevelIds(): string[] {
+  const defaults = [ORDERED_LEVEL_IDS[0]];
+  try {
+    const raw = localStorage.getItem(UNLOCKED_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    const set = new Set<string>(defaults);
+    if (Array.isArray(parsed)) {
+      for (const id of parsed) {
+        if (typeof id === 'string') set.add(id);
+      }
+    }
+    for (let i = 0; i + 1 < ORDERED_LEVEL_IDS.length; i++) {
+      if (getBestPct(ORDERED_LEVEL_IDS[i]) >= 100) {
+        set.add(ORDERED_LEVEL_IDS[i + 1]);
+      }
+    }
+    return Array.from(set);
+  } catch {
+    return defaults;
+  }
+}
+
+export function unlockLevelId(levelId: string): string[] {
+  const current = new Set(loadUnlockedLevelIds());
+  current.add(levelId);
+  const next = Array.from(current);
+  try {
+    localStorage.setItem(UNLOCKED_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}
